@@ -280,7 +280,7 @@ def test_email_whitespace_trimming(reg_playwright_page: RegistrationPlaywrightPa
         payload = request.post_data_json
 
         assert payload.get("username") == expected_clean_email, (
-            f"Ozhidalos', chto email otchistitsya do '{expected_clean_email}', "
+            f"Expected email to be trimmed to '{expected_clean_email}', "
             f"untrimmed value was sent: {payload.get('username')}"
         )
 
@@ -331,7 +331,7 @@ def test_registration_whitespace_should_be_trimmed(reg_playwright_page: Registra
 
         # Expect trimmed value without spaces; fails with XFAIL while bug persists.
         assert sent_name == dirty_name.strip(), (
-            f"Ozhidalos' ochishennoe znachenie '{dirty_name.strip()}', no uletelo '{sent_name}'"
+            f"Expected trimmed value '{dirty_name.strip()}', but got '{sent_name}'"
         )
         assert sent_last_name == dirty_last_name.strip(), (
             f"Ozhidalos' ochishennoe znachenie '{dirty_last_name.strip()}', no uletelo '{sent_last_name}'"
