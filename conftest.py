@@ -50,15 +50,12 @@ def pytest_runtest_makereport(item, call):
             except Exception as e:
                 print(f"Не удалось сделать скриншот: {e}")
 
-            # 2. Прикрепляем видеозапись теста
+            # 2. Прикрепляем видеозапись теста (выровнено по уровню с первым try/except)
             try:
                 video = page.video
                 if video:
-                    # Закрываем страницу/контекст, чтобы файл видео корректно записался на диск
                     video_path = video.path()
-                    page.context.close()
-
-                    if os.path.exists(video_path):
+                    if video_path and os.path.exists(video_path):
                         with open(video_path, "rb") as video_file:
                             allure.attach(
                                 video_file.read(),
