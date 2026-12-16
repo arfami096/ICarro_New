@@ -1,6 +1,6 @@
 import pytest
 
-# 1. Список городов с фронта (54 шт.)
+# 1. Frontend city list (54 items)
 FRONTEND_CITIES = [
     "Tel Aviv", "Jerusalem", "Haifa", "Rishon LeZion", "Petah Tikva", "Ashdod",
     "Netanya", "Beersheba", "Bnei Brak", "Holon", "Ramat Gan", "Ashkelon",
@@ -14,7 +14,7 @@ FRONTEND_CITIES = [
     "Ofakim", "Yeruham", "Kiryat Shmona"
 ]
 
-# 2. Сырые данные из Swagger (массив объектов)
+# 2. Raw Swagger API data (list of objects)
 SWAGGER_DATA = {
   "cities": [
     {"city": "Beer Sheva", "lat": 31.252, "lng": 34.7916},
@@ -57,29 +57,29 @@ SWAGGER_DATA = {
   ]
 }
 
-# Извлекаем чистый список строк из JSON Swagger
+# Extract clean list of city names from Swagger JSON
 swagger_cities_list = [item["city"] for item in SWAGGER_DATA["cities"]]
 
-# Находим те города, которые есть и там, и там
+# Find cities present in both frontend and Swagger lists
 matching_cities = sorted(list(set(swagger_cities_list) & set(FRONTEND_CITIES)))
 
 @pytest.mark.api
 @pytest.mark.regression
 def test_compare_lists():
-    """Тест проверки соответствия списков между бэкендом и фронтендом"""
+    """Compare city lists between backend Swagger API and frontend UI"""
     set_swagger = set(swagger_cities_list)
     set_front = set(FRONTEND_CITIES)
 
     only_in_swagger = set_swagger - set_front
     only_in_front = set_front - set_swagger
 
-    print("\n================== ОТЧЕТ ПО СПИСКАМ =================")
-    print(f"Всего в Swagger: {len(swagger_cities_list)}")
-    print(f"Всего на фронте: {len(FRONTEND_CITIES)}")
-    print(f"Совпадающих городов: {len(matching_cities)}")
-    print(f"Есть только в Swagger ({len(only_in_swagger)}): {sorted(list(only_in_swagger))}")
-    print(f"Есть только на фронте ({len(only_in_front)}): {sorted(list(only_in_front))}")
+    print("\n================== CITY LISTS REPORT =================")
+    print(f"Total in Swagger: {len(swagger_cities_list)}")
+    print(f"Total on frontend: {len(FRONTEND_CITIES)}")
+    print(f"Matching cities: {len(matching_cities)}")
+    print(f"Only in Swagger ({len(only_in_swagger)}): {sorted(list(only_in_swagger))}")
+    print(f"Only on frontend ({len(only_in_front)}): {sorted(list(only_in_front))}")
     print("======================================================")
 
-    # Если логика проекта требует полного совпадения списков 1 в 1, раскомментируй строчку ниже:
-    # assert set_swagger == set_front, "Списки городов на бэке и фронте не совпадают!"
+    # Uncomment the assertion below if exact 1:1 list parity is required:
+    # assert set_swagger == set_front, "Backend and frontend city lists do not match!"

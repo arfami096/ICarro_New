@@ -9,13 +9,13 @@ class AddCarPlaywrightPage(BasePlaywrightPage):
     def __init__(self, page: Page):
         super().__init__(page)
 
-        # Точные локаторы на основе реального DOM
+        # Locators based on actual DOM structure
         self.city_input = page.locator("#city")
         self.manufacture_input = page.locator("[name='manufacture']")
         self.model_input = page.locator("[name='model']")
         self.year_input = page.locator("[name='year']")
 
-        # Выпадающие списки (стандартные HTML <select>)
+        # Dropdowns (standard HTML <select> elements)
         self.fuel_select = page.locator("select[name='fuel']")
         self.gear_select = page.locator("select[name='gear']")
         self.wd_select = page.locator("select[name='wheelsDrive']")
@@ -29,19 +29,19 @@ class AddCarPlaywrightPage(BasePlaywrightPage):
 
         self.submit_btn = page.locator("button[type='submit']")
 
-    # В файле pages_playwright/add_car_playwright_page.py
+    # Add Car page object methods
 
-    @allure.step("Открытие страницы добавления автомобиля")
+    @allure.step("Open Add Car page")
     def open_add_car_page(self):
-        # Используем прямой переход по URL, так как сессия/куки после логина уже сохранены в браузере
+        # Navigate directly by URL since auth session/state is already present in browser
         self.open_url("/let-car-work")
         return self
 
 
 
-    @allure.step("Заполнение формы автомобиля")
+    @allure.step("Fill Add Car form")
     def fill_car_form(self, car_data):
-        # 1. Город (с автокомплитом по data-testid)
+        # 1. City (autocomplete by data-testid)
         self.city_input.click()
         self.city_input.press_sequentially(car_data.city, delay=30)
         try:
@@ -51,13 +51,13 @@ class AddCarPlaywrightPage(BasePlaywrightPage):
         except Exception:
             pass
 
-        # 2. Текстовые поля
+        # 2. Text inputs
         self.manufacture_input.press_sequentially(car_data.manufacture, delay=30)
         self.model_input.press_sequentially(car_data.model, delay=30)
         self.year_input.press_sequentially(str(car_data.year), delay=30)
 
-        # 3. Выпадающие списки (используем select_option, так как это теги <select>)
-        # Обратите внимание на значения value в HTML: petrol, auto, FWD и т.д.
+        # 3. Select dropdowns (use select_option for HTML <select> elements)
+        # Note HTML option values: petrol, auto, FWD, etc.
         try:
             self.fuel_select.select_option(value=car_data.fuel.lower())
         except Exception:
@@ -74,11 +74,11 @@ class AddCarPlaywrightPage(BasePlaywrightPage):
         except Exception:
             pass
 
-        # Car class — это инпут, а не селект в этом DOM!
+        # Car class is a text input rather than a <select> in this DOM
         if hasattr(car_data, 'car_class'):
             self.car_class_select.press_sequentially(car_data.car_class, delay=30)
 
-        # 4. Числовые поля и серийный номер
+        # 4. Numeric fields and serial number
         if hasattr(car_data, 'doors') and car_data.doors:
             self.doors_input.press_sequentially(str(car_data.doors), delay=30)
 
@@ -88,9 +88,9 @@ class AddCarPlaywrightPage(BasePlaywrightPage):
 
         return self
 
-    @allure.step("Отправка формы добавления автомобиля")
+    @allure.step("Submit Add Car form")
     def submit(self):
-        # Перехватываем ответ от API при клике
+        # Intercept API response on form submit
         with self.page.expect_response("**/v1/cars**", timeout=5000) as response_info:
             expect(self.submit_btn).not_to_be_disabled(timeout=5000)
             self.submit_btn.click()
@@ -102,20 +102,20 @@ class AddCarPlaywrightPage(BasePlaywrightPage):
 
     @property
     def global_message_locator(self):
-        # Ищем элемент, который содержит текст успешного ответа в DOM
+        # Locate DOM element containing the confirmation message
         return self.page.locator("text='Car added successfully', .cdk-dialog-container, .modal-body, .message")
 
-    @allure.step("Получение текста глобального сообщения")
+    @allure.step("Get global modal message text")
     def get_global_message_text(self) -> str:
         return self.global_message_locator.inner_text().strip()
 
-    @allure.step("Получение ошибок валидации формы")
+    @allure.step("Get form validation errors")
     def get_form_errors(self) -> list:
         error_locators = self.page.locator(".error, mat-error, .alert-danger")
         return [error_locators.nth(i).inner_text() for i in range(error_locators.count()) if
                 error_locators.nth(i).is_visible()]
 
-    @allure.step("Загрузка фотографии автомобиля")
+    @allure.step("Upload car photo")
     def upload_photo(self, photo_path: str):
         if photo_path and os.path.exists(photo_path):
             self.page.locator("#photo-file").set_input_files(photo_path)

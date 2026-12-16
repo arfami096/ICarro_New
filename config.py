@@ -2,7 +2,7 @@ import os
 import requests
 from dotenv import load_dotenv
 
-# Загружаем переменные окружения из .env
+# Load environment variables from .env
 load_dotenv()
 
 
@@ -19,13 +19,13 @@ class Config:
     TELEGRAM_TO = os.getenv("TELEGRAM_TO")
 
 
-# Создаем экземпляр нашего класса конфигурации
+# Instantiate configuration object
 config = Config()
 
 
 def send_telegram_message(message: str):
     if not config.TELEGRAM_TOKEN or not config.TELEGRAM_TO:
-        print("Telegram токен или чат ID не настроены в .env")
+        print("Telegram token or chat ID is not configured in .env")
         return
 
     url = f"https://api.telegram.org/bot{config.TELEGRAM_TOKEN}/sendMessage"
@@ -37,6 +37,6 @@ def send_telegram_message(message: str):
 
     response = requests.post(url, json=payload)
     if response.status_code == 200:
-        print("Уведомление в Telegram успешно отправлено!")
+        print("Telegram notification sent successfully!")
     else:
-        print(f"Ошибка отправки в Telegram: {response.text}")
+        print(f"Failed to send Telegram notification: {response.text}")

@@ -19,7 +19,7 @@ def generate_password_with_length(length: int) -> str:
     "password_length, expected_status",
     [
         (5, 400),
-        # Вот здесь точечно вешаем xfail на конкретные кейсы с багами:
+        # Mark specific known bug cases as xfail:
         pytest.param(
             6, 200,
             marks=pytest.mark.xfail(reason="BUG-UI-01: UI says min 6, backend requires 8")

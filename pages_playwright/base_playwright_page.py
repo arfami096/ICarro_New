@@ -7,20 +7,20 @@ class BasePlaywrightPage:
         self.base_url = "https://icarro-v1.netlify.app"
 
     def open_url(self, path: str = ""):
-        """Открытие страницы относительно базового URL"""
+        """Open page relative to base URL"""
         full_url = f"{self.base_url}{path}" if path.startswith("/") else f"{self.base_url}/{path}"
         self.page.goto(full_url, wait_until="domcontentloaded")
         return self
 
     def get_current_url(self) -> str:
-        """Получение текущего URL"""
+        """Get current page URL"""
         return self.page.url
 
     def get_title(self) -> str:
-        """Получение заголовка страницы (title)"""
+        """Get page title"""
         return self.page.title()
 
     def wait_for_dom(self):
-        """Ожидание готовности DOM"""
+        """Wait for DOM to be ready"""
         self.page.wait_for_load_state("domcontentloaded")
         return self

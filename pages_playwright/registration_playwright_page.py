@@ -7,7 +7,7 @@ class RegistrationPlaywrightPage(BasePlaywrightPage):
     def __init__(self, page: Page):
         super().__init__(page)
 
-        # --- ЛОКАТОРЫ ---
+        # --- LOCATORS ---
         self.nav_registration_btn = page.locator("[href='/register']").first
         self.name_input = page.locator("[name='firstName']")
         self.last_name_input = page.locator("[name='lastName']")
@@ -22,13 +22,13 @@ class RegistrationPlaywrightPage(BasePlaywrightPage):
         self.confirmation_text_locator = page.locator("h3")
         self.confirmation_text_1_locator = page.locator("p")
 
-    # --- НАВИГАЦИЯ ---
-    @allure.step("Открытие главной страницы")
+    # --- NAVIGATION ---
+    @allure.step("Open home page")
     def open_main_page(self):
         self.open_url()
         return self
 
-    @allure.step("Клик по кнопке регистрации в меню")
+    @allure.step("Click Sign up link in navigation")
     def click_registration_button_in_menu(self):
         self.nav_registration_btn.click()
         return self
@@ -36,40 +36,40 @@ class RegistrationPlaywrightPage(BasePlaywrightPage):
     def get_current_url(self) -> str:
         return self.page.url
 
-    @allure.step("Открытие страницы регистрации")
+    @allure.step("Open Registration page")
     def open_registration_form(self):
         self.open_url("/register")
         return self
 
-    # --- ДЕЙСТВИЯ С ФОРМОЙ ---
-    @allure.step("Ввод имени: {name}")
+    # --- FORM ACTIONS ---
+    @allure.step("Enter first name: {name}")
     def fill_name(self, name: str):
         self.name_input.press_sequentially(name, delay=30)
         return self
 
-    @allure.step("Ввод фамилии: {last_name}")
+    @allure.step("Enter last name: {last_name}")
     def fill_last_name(self, last_name: str):
         self.last_name_input.press_sequentially(last_name, delay=30)
         return self
 
-    @allure.step("Ввод email: {email}")
+    @allure.step("Enter email: {email}")
     def fill_email(self, email: str):
         self.email_input.press_sequentially(email, delay=30)
         return self
 
-    @allure.step("Ввод пароля")
+    @allure.step("Enter password")
     def fill_password(self, password: str):
         self.password_input.press_sequentially(password, delay=30)
         return self
 
-    @allure.step("Установка чекбокса 'Terms of use' в состояние: {state}")
+    @allure.step("Set 'Terms of use' checkbox state to: {state}")
     def set_policy_checkbox(self, state: bool):
         is_checked = self.policy_checkbox.is_checked()
         if is_checked != state:
             self.policy_checkbox.click()
         return self
 
-    @allure.step("Заполнение формы регистрации")
+    @allure.step("Fill Registration form")
     def fill_registration_form(self, user):
         self.fill_name(user.name)
         self.fill_last_name(user.last_name)
@@ -77,22 +77,22 @@ class RegistrationPlaywrightPage(BasePlaywrightPage):
         self.fill_password(user.password)
         return self
 
-    @allure.step("Снятие фокуса с полей (триггер onBlur)")
+    @allure.step("Blur input fields (trigger onBlur)")
     def remove_focus(self):
         self.page.locator("h1.title").click()
         return self
 
-    @allure.step("Отправка формы регистрации")
+    @allure.step("Submit Registration form")
     def submit_registration(self):
         self.submit_btn.click()
         return self
 
-    @allure.step("Закрытие окна")
+    @allure.step("Close modal dialog")
     def close_window(self):
         self.ok_btn.click()
         return self
 
-    # --- ПРОВЕРКИ И АССЕРТЫ (PLAYWRIGHT EXPECT) ---
+    # --- ASSERTIONS (PLAYWRIGHT EXPECT) ---
     def assert_confirmation_text(self, expected_text: str):
         expect(self.confirmation_text_locator).to_be_visible(timeout=5000)
         expect(self.confirmation_text_locator).to_have_text(expected_text)
@@ -101,9 +101,9 @@ class RegistrationPlaywrightPage(BasePlaywrightPage):
         expect(self.confirmation_text_1_locator).to_be_visible(timeout=5000)
         expect(self.confirmation_text_1_locator).to_have_text(expected_text)
 
-    @allure.step("Проверка сообщения об ошибке: {expected_error}")
+    @allure.step("Verify error message: {expected_error}")
     def assert_error_message(self, expected_error: str):
-        # Ищем элемент, содержащий текст ожидаемой ошибки
+        # Locate element containing expected error text
         error_locator = self.page.locator(f":text('{expected_error}')")
         expect(error_locator.first).to_be_visible(timeout=5000)
 
@@ -113,7 +113,7 @@ class RegistrationPlaywrightPage(BasePlaywrightPage):
         else:
             expect(self.submit_btn).to_be_enabled()
 
-    @allure.step("Проверка атрибута aria-invalid у поля '{field_name}' ({expected_state})")
+    @allure.step("Verify aria-invalid attribute on '{field_name}' ({expected_state})")
     def assert_field_aria_invalid(self, field_name: str, expected_state: str = "true"):
         field_map = {
             "name": self.name_input,
@@ -123,6 +123,6 @@ class RegistrationPlaywrightPage(BasePlaywrightPage):
         }
         locator = field_map.get(field_name)
         if not locator:
-            raise ValueError(f"Неизвестное поле: {field_name}")
+            raise ValueError(f"Unknown field: {field_name}")
 
         expect(locator).to_have_attribute("aria-invalid", expected_state)

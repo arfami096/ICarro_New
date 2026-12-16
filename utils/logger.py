@@ -36,7 +36,7 @@ def get_logger(name="IlCarro"):
     if not os.path.exists('logs'):
         os.makedirs('logs')
 
-    # Уникальный файл лога для каждого процесса при параллельном запуске
+    # Unique log file per worker process during parallel execution
     file_handler = logging.FileHandler(f'logs/test_run_{os.getpid()}.log', encoding='utf-8')
     file_handler.setFormatter(formatter_file)
     logger.addHandler(file_handler)

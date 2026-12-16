@@ -11,7 +11,7 @@ API_URL = "https://ilcarro-backend.herokuapp.com/v1/user/registration/usernamepa
 @allure.feature("User Registration API")
 @allure.story("Duplicate Handling")
 @allure.severity(allure.severity_level.CRITICAL)
-@allure.title("API: Попытка повторной регистрации существующего пользователя (Duplicate)")
+@allure.title("API: Duplicate user registration attempt")
 def test_api_registration_duplicate(page):
     user = UserGenerator.get_random_user()
     payload = {
@@ -21,11 +21,11 @@ def test_api_registration_duplicate(page):
         "lastName": user.last_name,
     }
 
-    with allure.step("Первичная регистрация пользователя"):
+    with allure.step("Register initial user"):
         first_response = page.request.post(API_URL, data=payload)
-        assert first_response.status in [200, 201], f"Не удалось создать базового юзера: {first_response.status}"
+        assert first_response.status in [200, 201], f"Failed to create initial user: {first_response.status}"
 
-    with allure.step("Попытка зарегистрировать дубликат с тем же username/email"):
+    with allure.step("Attempt duplicate registration with the same email"):
         duplicate_response = page.request.post(API_URL, data=payload)
         response_json = duplicate_response.json()
 
@@ -35,8 +35,8 @@ def test_api_registration_duplicate(page):
             attachment_type=allure.attachment_type.JSON
         )
 
-    with allure.step("Проверка статус-кода для дубликата (ожидается 400 или 409)"):
+    with allure.step("Verify duplicate status code (expected 400 or 409)"):
         assert duplicate_response.status in [400, 409], (
-            f"Ожидался код 400 или 409 при дубликате, но получен {duplicate_response.status}. "
-            f"Тело: {response_json}"
+            f"Expected status 400 or 409 for duplicate user, got {duplicate_response.status}. "
+            f"Body: {response_json}"
         )

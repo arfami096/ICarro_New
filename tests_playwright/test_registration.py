@@ -213,16 +213,16 @@ def test_registration_whitespace_payload_interception(reg_playwright_page: Regis
 @allure.epic("UI Testing (Playwright)")
 @allure.feature("Registration Page")
 @allure.story("Edge Cases & Sanitization")
-@allure.title("Проверка отправки пробелов в Name/LastName и перехват ошибки 400 Bad Request от бэкенда")
+@allure.title("Verify whitespace-only Name/LastName and intercept 400 Bad Request")
 @allure.severity(allure.severity_level.NORMAL)
 @pytest.mark.xfail(
-    reason="BUG [UI/UX Validation]: Поля firstName и lastName при вводе одних пробелов не показывают подсказок на UI, а при сабмите фронтенд отображает нечитаемый тост '[object Object]' вместо нормальной ошибки."
+    reason="BUG [UI/UX Validation]: Whitespace-only firstName/lastName shows no inline hint and displays '[object Object]' on submit."
 )
 def test_registration_whitespace_empty_fields_backend_validation(reg_playwright_page: RegistrationPlaywrightPage):
-    with allure.step("Открыть форму регистрации"):
+    with allure.step("Open registration form"):
         reg_playwright_page.open_registration_form()
 
-    with allure.step("Ввести пробелы в обязательные текстовые поля"):
+    with allure.step("Enter whitespace into required text fields"):
         reg_playwright_page.fill_name("   ")
         reg_playwright_page.fill_last_name("   ")
         reg_playwright_page.fill_email("valid@test.com")
@@ -230,21 +230,21 @@ def test_registration_whitespace_empty_fields_backend_validation(reg_playwright_
         reg_playwright_page.set_policy_checkbox(True)
         reg_playwright_page.remove_focus()
 
-    with allure.step("Отправить форму и перехватить ответ сервера (400 Bad Request)"):
+    with allure.step("Submit form and intercept 400 Bad Request response"):
         with reg_playwright_page.page.expect_response("**/v1/user/registration/usernamepassword") as response_info:
             reg_playwright_page.submit_registration()
 
         response = response_info.value
-        assert response.status == 400, f"Ожидался статус 400, но пришел: {response.status}"
+        assert response.status == 400, f"Expected status 400, got: {response.status}"
 
         response_json = response.json()
         assert "must not be blank" in str(
-            response_json), f"Ожидалась ошибка бэкенда о пустоте полей, но пришло: {response_json}"
+            response_json), f"Expected backend validation error for empty/whitespace fields, got: {response_json}"
 
         allure.attach(str(response_json), name="Backend Error Response (400)",
                       attachment_type=allure.attachment_type.JSON)
 
-    with allure.step("Проверить текущее бажное поведение UI (появление модалки с ошибкой)"):
+    with allure.step("Verify current UI modal error behavior"):
         reg_playwright_page.assert_confirmation_text("Registration failed")
 
 
@@ -281,7 +281,7 @@ def test_email_whitespace_trimming(reg_playwright_page: RegistrationPlaywrightPa
 
         assert payload.get("username") == expected_clean_email, (
             f"Ozhidalos', chto email otchistitsya do '{expected_clean_email}', "
-            f"no uletel 'gрязный' variant: {payload.get('username')}"
+            f"untrimmed value was sent: {payload.get('username')}"
         )
 
         allure.attach(str(payload), name="Cleaned Email Payload", attachment_type=allure.attachment_type.JSON)
@@ -329,7 +329,7 @@ def test_registration_whitespace_should_be_trimmed(reg_playwright_page: Registra
 
         allure.attach(str(payload), name="Intercepted Payload", attachment_type=allure.attachment_type.JSON)
 
-        # Требуем чистое значение (без пробелов). Пока баг есть — тест упадет здесь и получит статус XFAIL.
+        # Expect trimmed value without spaces; fails with XFAIL while bug persists.
         assert sent_name == dirty_name.strip(), (
             f"Ozhidalos' ochishennoe znachenie '{dirty_name.strip()}', no uletelo '{sent_name}'"
         )

@@ -10,7 +10,7 @@ from pages_playwright.registration_playwright_page import RegistrationPlaywright
 @allure.epic("UI Testing (Playwright)")
 @allure.feature("Registration Page")
 @allure.story("Accessibility (A11y)")
-@allure.title("UI: Проверка атрибута aria-invalid у полей при невалидном вводе")
+@allure.title("UI: Verify aria-invalid attribute on inputs for invalid values")
 @allure.severity(allure.severity_level.NORMAL)
 @pytest.mark.parametrize("field_name, invalid_val, expected_err", [
     ("name", "", "Name is required"),
@@ -18,10 +18,10 @@ from pages_playwright.registration_playwright_page import RegistrationPlaywright
     ("password", "123", "Password must contain minimum 6 symbols")
 ])
 def test_registration_aria_invalid_attribute(reg_playwright_page: RegistrationPlaywrightPage, field_name, invalid_val, expected_err):
-    with allure.step("Открыть форму регистрации"):
+    with allure.step("Open registration form"):
         reg_playwright_page.open_registration_form()
 
-    with allure.step(f"Ввести невалидное значение в '{field_name}' и снять фокус"):
+    with allure.step(f"Enter invalid value into '{field_name}' and blur field"):
         if field_name == "name":
             reg_playwright_page.fill_name(invalid_val)
         elif field_name == "email":
@@ -32,16 +32,16 @@ def test_registration_aria_invalid_attribute(reg_playwright_page: RegistrationPl
         reg_playwright_page.set_policy_checkbox(True)
         reg_playwright_page.remove_focus()
 
-    with allure.step("Проверить появление текста ошибки"):
+    with allure.step("Verify validation error message is displayed"):
         try:
-            # Пытаемся проверить точный текст ошибки
+            # Attempt to verify exact error message text
             reg_playwright_page.assert_error_message(expected_err)
         except (AssertionError, TimeoutError):
-            # Если текст отличается или отсутствует на фронтенде, фиксируем через xfail или мягкое предупреждение
-            pytest.xfail(f"Фронтенд не выводит ожидаемый текст ошибки '{expected_err}' для поля '{field_name}'")
+            # Mark as xfail if frontend error text differs or is missing
+            pytest.xfail(f"Frontend does not display expected error '{expected_err}' for field '{field_name}'")
 
-    with allure.step(f"Проверить наличие aria-invalid='true' на поле '{field_name}'"):
+    with allure.step(f"Verify aria-invalid='true' attribute on field '{field_name}'"):
         try:
             reg_playwright_page.assert_field_aria_invalid(field_name, expected_state="true")
         except (AssertionError, TimeoutError):
-            pytest.xfail(f"Атрибут aria-invalid='true' отсутствует на инпуте '{field_name}' в текущей реализации фронтенда")
+            pytest.xfail(f"aria-invalid='true' attribute missing on input '{field_name}' in current frontend")

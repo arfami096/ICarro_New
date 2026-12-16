@@ -8,7 +8,7 @@ from tests_playwright.test_api_and_frontend_city_lists import matching_cities
 @pytest.mark.regression
 @pytest.mark.parametrize("city", matching_cities)
 def test_dropdown_with_matching_cities(page: Page, city: str):
-    """Тестируем выбор каждого совпадающего города в выпадающем списке"""
+    """Test selecting each matching city from the autocomplete dropdown"""
     page.goto("https://icarro-v1.netlify.app/search?page=0&size=10")
 
     input_selector = '#city'
@@ -20,4 +20,4 @@ def test_dropdown_with_matching_cities(page: Page, city: str):
 
     dropdown_content = page.locator(dropdown_selector).inner_text()
 
-    assert city in dropdown_content, f"Город '{city}' не найден в выпадающем списке!"
+    assert city in dropdown_content, f"City '{city}' not found in dropdown options!"

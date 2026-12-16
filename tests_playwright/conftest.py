@@ -7,7 +7,7 @@ from pages_playwright.add_car_playwright_page import AddCarPlaywrightPage
 
 @pytest.fixture(autouse=True)
 def setup_viewport(page: Page):
-    # Установим большой размер окна, чтобы верстка не сжималась
+    # Use a large viewport so the layout does not collapse
     page.set_viewport_size({"width": 1440, "height": 900})
 
 @pytest.fixture

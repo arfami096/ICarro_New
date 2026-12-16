@@ -22,13 +22,13 @@ def test_add_car_success(page):
     login_page = LoginPlaywrightPage(page)
     add_car_page = AddCarPlaywrightPage(page)
 
-    with allure.step("Пререквизит: Авторизация"):
+    with allure.step("Prerequisite: Authenticate user"):
         login_page.open_login_form()
         login_page.fill_email(VALID_EMAIL)
         login_page.fill_password(VALID_PASSWORD)
         login_page.submit_login()
 
-        # Закрываем модальное окно успешного входа, если оно появилось
+        # Dismiss login success modal if displayed
         try:
             modal_ok_btn = page.locator(
                 "div.modal-dialog button, div.modal-content button, .dialog-container button, button:has-text('Ok')")
@@ -37,27 +37,27 @@ def test_add_car_success(page):
         except Exception:
             pass
 
-        # Ждем, пока оверлей модалки пропадет с экрана
+        # Wait until the modal backdrop disappears
         overlay = page.locator("div.modal-overlay")
         if overlay.is_visible():
             overlay.wait_for(state="hidden", timeout=5000)
 
-        # Гарантируем, что токен успел записаться в localStorage перед переходом к созданию машины
+        # Ensure auth token is stored in localStorage before navigating to Add Car
         page.wait_for_function("() => window.localStorage.getItem('token') !== null", timeout=5000)
 
-    # Генерация данных автомобиля
+    # Generate car test data
     car = CarGenerator.get_random_car(photo_path=PHOTO_PATH)
 
-    with allure.step("Заполнение формы добавления машины"):
+    with allure.step("Fill Add Car form"):
         add_car_page.open_add_car_page()
         add_car_page.fill_car_form(car)
         add_car_page.upload_photo(car.photo_path)
 
-        # Ожидаем успешного ответа от API при сабмите формы
+        # Expect successful API response upon form submission
         with page.expect_response(lambda response: "/v1/cars" in response.url and response.status == 200,
                                   timeout=10000) as response_info:
             add_car_page.submit()
 
-    with allure.step("Проверка успешного ответа от сервера"):
+    with allure.step("Verify server response status"):
         response = response_info.value
-        assert response.status == 200, f"Ожидался статус 200, но получен {response.status}"
+        assert response.status == 200, f"Expected status 200, got {response.status}"

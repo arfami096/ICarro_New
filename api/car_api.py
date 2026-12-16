@@ -10,8 +10,8 @@ class IlCarroAPI:
         self.token = None
 
     def login(self, username, password):
-        # Перенесли шаг внутрь. Переменную password нигде не выводим!
-        with allure.step(f"API: Авторизация пользователя {username}"):
+        # Keep step inside method; never log the password variable
+        with allure.step(f"API: Authenticate user {username}"):
             url = f"{self.BASE_URL}/v1/user/login/usernamepassword"
             payload = {
                 "username": username,
@@ -24,11 +24,11 @@ class IlCarroAPI:
 
             return response
 
-    @allure.step("API: Добавление новой машины")
+    @allure.step("API: Add a new car")
     def add_car(self, car_payload):
         url = f"{self.BASE_URL}/v1/cars"
 
-        # Сваггер требует передавать токен в заголовке Authorization (Bearer Authentication)
+        # Swagger requires passing the token in the Authorization header (Bearer Authentication)
         headers = {
             "Authorization": f"Bearer {self.token}"
         }
@@ -36,7 +36,7 @@ class IlCarroAPI:
         response = requests.post(url, json=car_payload, headers=headers)
         return response
 
-    @allure.step("API: Получение списка своих машин")
+    @allure.step("API: Get current user cars")
     def get_my_cars(self):
         url = f"{self.BASE_URL}/v1/cars/my"
         headers = {
@@ -44,7 +44,7 @@ class IlCarroAPI:
         }
         return requests.get(url, headers=headers)
 
-    @allure.step("API: Удаление машины по серийному номеру {serial_number}")
+    @allure.step("API: Delete car by serial number {serial_number}")
     def delete_car(self, serial_number):
         url = f"{self.BASE_URL}/v1/cars/{serial_number}"
         headers = {
@@ -52,7 +52,7 @@ class IlCarroAPI:
         }
         return requests.delete(url, headers=headers)
 
-    @allure.step("API: Поиск машин в городе {city}")
+    @allure.step("API: Search cars in city {city}")
     def search_cars(self, city, start_date, end_date):
         url = f"{self.BASE_URL}/v1/cars/search"
         payload = {
@@ -60,10 +60,10 @@ class IlCarroAPI:
             "startDate": start_date,
             "endDate": end_date
         }
-        # Поиск доступен без авторизации, поэтому headers не передаем
+        # Search is available without authentication, so headers are omitted
         return requests.post(url, json=payload)
 
-    @allure.step("API: Бронирование машины {serial_number}")
+    @allure.step("API: Book car {serial_number}")
     def book_car(self, serial_number, start_date, end_date):
         url = f"{self.BASE_URL}/v1/cars/{serial_number}/booking"
         payload = {
@@ -75,7 +75,7 @@ class IlCarroAPI:
         }
         return requests.post(url, json=payload, headers=headers)
 
-    @allure.step("API: Получение списка доступных городов")
+    @allure.step("API: Get list of available cities")
     def get_cities(self):
         url = f"{self.BASE_URL}/v1/cars/cities"
         return requests.get(url)

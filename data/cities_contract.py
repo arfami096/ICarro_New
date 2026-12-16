@@ -23,7 +23,7 @@ SWAGGER_CITIES = [
     "Rishon LeZion", "Qiryat Ono", "Netanya", "Dimona", "Ashkelon"
 ]
 
-# Гарантированное пересечение (города, которые есть и там, и там, с учетом маппинга названий)
+# Guaranteed overlap (cities present in both UI and API accounting for name mapping)
 GUARANTEED_CITIES = [
     "Tel Aviv", "Jerusalem", "Haifa", "Rishon LeZion", "Petah Tikva",
     "Ashdod", "Netanya", "Bnei Brak", "Holon", "Ramat Gan",

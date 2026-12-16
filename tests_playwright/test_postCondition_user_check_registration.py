@@ -11,7 +11,7 @@ API_LOGIN_URL = "https://ilcarro-backend.herokuapp.com/v1/user/login/usernamepas
 @allure.epic("iCarro Platform")
 @allure.feature("User Registration & Verification")
 @allure.story("Post-condition check")
-@allure.title("API: Регистрация нового юзера с последующей проверкой авторизации (Post-condition)")
+@allure.title("API: Register new user and verify login (Post-condition)")
 @allure.severity(allure.severity_level.BLOCKER)
 def test_registration_and_immediate_login_check(page):
     user = UserGenerator.get_random_user()
@@ -22,11 +22,11 @@ def test_registration_and_immediate_login_check(page):
         "lastName": user.last_name,
     }
 
-    with allure.step("1. Регистрируем нового пользователя через API"):
+    with allure.step("1. Register new user via API"):
         reg_response = page.request.post(API_REG_URL, data=payload)
-        assert reg_response.status in [200, 201], f"Ошибка регистрации: {reg_response.status}"
+        assert reg_response.status in [200, 201], f"Registration failed: {reg_response.status}"
 
-    with allure.step("2. Проверяем Post-condition: пытаемся залогиниться под созданным юзером"):
+    with allure.step("2. Post-condition: sign in with newly registered user"):
         login_payload = {
             "username": user.email,
             "password": user.password,
@@ -41,8 +41,8 @@ def test_registration_and_immediate_login_check(page):
         )
 
         assert login_response.status == 200, (
-            f"Не удалось авторизоваться под созданным пользователем! Статус: {login_response.status}"
+            f"Failed to sign in with newly created user! Status: {login_response.status}"
         )
         assert "accessToken" in login_data or "token" in login_data, (
-            "В ответе логина отсутствует токен авторизации!"
+            "Login response does not contain an auth token!"
         )

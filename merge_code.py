@@ -1,15 +1,15 @@
 import os
 
-# Исключаем мусорные папки
+# Exclude temporary and artifact directories
 IGNORE_DIRS = ['.venv', '.git', '__pycache__', '.pytest_cache', 'assets', 'screenshots']
 
 with open('full_project_for_ai_ilcaro.txt', 'w', encoding='utf-8') as outfile:
     for root, dirs, files in os.walk('.'):
-        # Убираем ненужные папки из обхода
+        # Skip unwanted directories during traversal
         dirs[:] = [d for d in dirs if d not in IGNORE_DIRS]
 
         for file in files:
-            # Берем только код, конфиги и ридми
+            # Include only source code, configs, and README
             if file.endswith(('.py', '.yml', '.env', '.md')):
                 filepath = os.path.join(root, file)
 
@@ -21,6 +21,6 @@ with open('full_project_for_ai_ilcaro.txt', 'w', encoding='utf-8') as outfile:
                     with open(filepath, 'r', encoding='utf-8') as infile:
                         outfile.write(infile.read())
                 except Exception as e:
-                    outfile.write(f"Ошибка чтения файла: {e}\n")
+                    outfile.write(f"Error reading file: {e}\n")
 
-print("Готово! Файл full_project_for_ai_ilcaro.txt создан.")
+print("Done! full_project_for_ai_ilcaro.txt has been generated.")

@@ -5,7 +5,7 @@ from faker import Faker
 from models.user import User
 from api.car_api import IlCarroAPI
 
-# Инициализируем Faker один раз
+# Initialize Faker once
 fake = Faker('en_US')
 
 
@@ -13,13 +13,13 @@ class UserGenerator:
 
     @staticmethod
     def generate_valid_password():
-        """Генерирует валидный пароль: минимум 8 символов, 1 большая, 1 маленькая, 1 цифра, 1 спецсимвол"""
+        """Generate a valid password: min 8 chars, 1 uppercase, 1 lowercase, 1 digit, 1 special char"""
         upper = random.choice(string.ascii_uppercase)
         lower = random.choice(string.ascii_lowercase)
         digit = random.choice(string.digits)
         special = random.choice("@$#^&*!")
 
-        # Добиваем длину до 9 символов случайными буквами/цифрами
+        # Pad length to 9 characters with random letters/digits
         rest = ''.join(random.choices(string.ascii_letters + string.digits, k=5))
 
         password_list = list(upper + lower + digit + special + rest)
@@ -30,25 +30,25 @@ class UserGenerator:
     @classmethod
     def get_random_user(cls, **overrides) -> User:
         """
-        Генерирует случайного валидного юзера.
-        Позволяет точечно ломать любые поля через **overrides.
-        Например: get_random_user(name="")
+        Generates a random valid user.
+        Allows overriding specific fields via **overrides.
+        Example: get_random_user(name="")
         """
         data = {
             "name": fake.first_name(),
             "last_name": fake.last_name(),
-            "email": fake.unique.email(),  # Уникальный email "из коробки"
+            "email": fake.unique.email(),  # Unique email out of the box
             "password": cls.generate_valid_password()
         }
 
-        # Если переданы кастомные / невалидные данные — заменяем ими валидные
+        # Override valid defaults when custom or invalid values are provided
         data.update(overrides)
 
         return User(**data)
 
 
 class SearchDataGenerator:
-    # Запасной список на случай, если бэкенд недоступен
+    # Fallback list in case the backend is unavailable
     FALLBACK_CITIES = ["Tel Aviv", "Jerusalem", "Haifa", "Rehovot", "Netanya"]
 
     @classmethod
@@ -59,7 +59,7 @@ class SearchDataGenerator:
 
             if response.status_code == 200:
                 cities_data = response.json().get("cities", [])
-                # Парсим JSON и вытаскиваем названия городов (исключая багованные, если требуется)
+                # Parse JSON and extract city names (excluding problematic ones if needed)
                 real_cities = [
                     city_obj.get("city") for city_obj in cities_data
                     if city_obj.get("city") and city_obj.get("city") != "Beer Sheva"
@@ -68,7 +68,7 @@ class SearchDataGenerator:
                 if real_cities:
                     return random.choice(real_cities)
         except Exception as e:
-            print(f"Не удалось получить города из API, используем резервный список. Ошибка: {e}")
+            print(f"Failed to fetch cities from API, using fallback list. Error: {e}")
 
         return random.choice(cls.FALLBACK_CITIES)
 
@@ -94,8 +94,8 @@ class CarGenerator:
     @classmethod
     def get_random_car(cls, photo_path=None, **overrides):
         """
-        Генерирует объект автомобиля со случайными валидными данными.
-        Позволяет переопределять параметры через **overrides.
+        Generates a car object with random valid data.
+        Allows overriding attributes via **overrides.
         """
         data = {
             "city": SearchDataGenerator.get_random_city(),
@@ -114,7 +114,7 @@ class CarGenerator:
             "photo_path": photo_path
         }
 
-        # Обновляем данные, если переданы кастомные параметры (для негативных кейсов)
+        # Apply custom overrides when provided (for negative test cases)
         data.update(overrides)
 
         from models.car import Car
