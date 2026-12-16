@@ -1,20 +1,20 @@
-# Используем официальный образ Playwright для Python
+# Use official Playwright image for Python
 FROM mcr.microsoft.com/playwright/python:latest
 
-# Устанавливаем рабочую директорию внутри контейнера
+# Set working directory inside container
 WORKDIR /app
 
-# Копируем файл с зависимостями
+# Copy dependencies file
 COPY requirements.txt .
 
-# Устанавливаем зависимости Python
+# Install Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Устанавливаем браузеры Playwright (на всякий случай, если в образе версия обновилась)
+# Install Playwright browsers (in case image version differs)
 RUN playwright install
 
-# Копируем весь остальной код проекта в контейнер
+# Copy remaining project files into container
 COPY . .
 
-# Команда по умолчанию при запуске контейнера (запуск pytest с Allure)
+# Default container command (run pytest with Allure)
 CMD ["pytest", "--alluredir=allure-results"]

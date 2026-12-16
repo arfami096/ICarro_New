@@ -5,7 +5,7 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
-# РАЗРЕШАЕМ РОБОТУ ПИСАТЬ В РЕПОЗИТОРИЙ
+# Allow workflow token to push to repository (for gh-pages branch)
 permissions:
   contents: write
   pages: write
@@ -63,7 +63,7 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-      # --- ОТПРАВКА УВЕДОМЛЕНИЯ В ТЕЛЕГРАМ (только 1 раз в конце) ---
+      # --- SEND TELEGRAM NOTIFICATION (once at the end) ---
       - name: Send Telegram Notification
         uses: appleboy/telegram-action@master
         if: always()
@@ -71,6 +71,6 @@ jobs:
           to: ${{ secrets.TELEGRAM_TO }}
           token: ${{ secrets.TELEGRAM_TOKEN }}
           message: |
-            🤖 Автотесты IlCarro завершены!
-            📊 Посмотреть Allure-отчет можно по ссылке:
+            🤖 IlCarro automated tests completed!
+            📊 View the Allure report here:
             👉 https://arfami096.github.io/ICarro_New/
